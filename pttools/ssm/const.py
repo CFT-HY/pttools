@@ -6,6 +6,7 @@ import numpy as np
 
 from pttools import bubble
 import pttools.type_hints as th
+from pttools.utils.module import public_contents_table
 
 __all__ = [
     "BETA_TILDE_MIN",
@@ -237,3 +238,7 @@ DZ_ST_BLEND: float = np.pi
 Default wavenumber overlap for matching
 :py:func:`pttools.ssm.sin_transform_approx.sin_transform_approx`.
 """
+
+
+if __name__ == "__main__":
+    print(public_contents_table())

@@ -11,6 +11,7 @@ from .fields import *
 from .files import *
 from .git import *
 from .json import *
+from .module import *
 from .process import *
 from .repo import *
 from .system import *

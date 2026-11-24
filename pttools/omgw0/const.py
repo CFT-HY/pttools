@@ -18,6 +18,7 @@ import math
 from uncertainties import ufloat, umath
 
 from pttools.type_hints import UFloat
+from pttools.utils.module import public_contents_table
 
 __all__ = [
     "AU_IN_M",
@@ -290,3 +291,7 @@ to get a quantity that is independent of $h$.
 """
 #: $\Omega_{\gamma,0}$, the photon density parameter today, nominal value of :py:data:`OMEGA_PHOTON_U`
 OMEGA_PHOTON: float = OMEGA_PHOTON_U.nominal_value
+
+
+if __name__ == "__main__":
+    print(public_contents_table())

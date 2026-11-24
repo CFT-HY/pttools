@@ -8,6 +8,7 @@ from .asymptote import *
 from .formatting import *
 from .integration import *
 from .interpolation import *
+from .module import *
 from .numerics import *
 from .power_law import *
 from .printing import *

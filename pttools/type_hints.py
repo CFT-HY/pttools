@@ -94,6 +94,7 @@ __all__ = [
     "FloatOrArr1DU",
     "FloatOrArrNumba",
     "FloatOrArrU",
+    "FloatU",
     "Int",
     "IntArr1D",
     "IntArr2D",
@@ -214,8 +215,11 @@ type FloatOrArr1D = float | FloatArr1D
 type FloatOrArr1D2D = FloatOrArr1D | FloatArr2D
 #: The return type of Numba function that returns a float or a Numpy array
 type FloatOrArrNumba = float | FloatArr | NumbaFunc
+
 # Arrays of floats with uncertainties are object arrays.
 # As for the arrays of Matplotlib objects above, declaring the element type gives the correct types when indexed.
+#: Float or a float with an uncertainty, see :py:data:`UFloat`
+type FloatU = float | UFloat
 #: Numpy array of floats with uncertainties, see :py:data:`UFloat`
 type UFloatArr = NDArray[UFloat]
 #: 1D Numpy array of floats with uncertainties, see :py:data:`UFloat`
@@ -232,7 +236,8 @@ type FloatArr1DU = FloatArr1D | UFloatArr1D
 type FloatOrArrU = float | UFloatOrArr | FloatArr
 #: Float or a float with an uncertainty, or a 1D Numpy array of either of them
 type FloatOrArr1DU = float | UFloatOrArr1D | FloatArr1D
-#: Integer or a Numpy array of integers
+
+#: Integer or a NumPy array of integers
 type Int = np.dtype[np.int_]
 type IntArr1D = np.ndarray[Shape1D, Int]
 type IntArr2D = np.ndarray[Shape2D, Int]

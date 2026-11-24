@@ -3,6 +3,8 @@
 from math import sqrt
 import typing as tp
 
+from pttools.utils.module import public_contents_table
+
 __all__ = [
     "ALPHA_PLUS_MAX_DEF",
     "CS0",
@@ -90,3 +92,7 @@ JUNCTION_CACHE_SIZE: int = 1024
 
 #: $\mu = 1 + \frac{1}{c_s^2}$ of the bag model
 MU_BAG: float = 4.
+
+
+if __name__ == "__main__":
+    print(public_contents_table())
