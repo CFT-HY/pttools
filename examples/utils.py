@@ -66,6 +66,27 @@ def save_figs(
     plot_utils.save_figs(figs=figs, fig_dir=fig_dir, formats=formats, makedirs=makedirs, **kwargs)
 
 
+def save_markdown(
+        markdown: str,
+        name: str,
+        fig_dir: str | os.PathLike[str] = FIG_DIR,
+        print_markdown: bool = True) -> Path:
+    """Save Markdown, e.g. a table, in ``FIG_DIR/md/NAME.md``.
+
+    :param markdown: the Markdown
+    :param name: name of the file without an extension, which may include subdirectories
+    :param fig_dir: directory of the ``md`` subdirectory
+    :param print_markdown: whether to also print the Markdown
+    :return: path of the saved file
+    """
+    path = Path(fig_dir) / "md" / f"{name}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"{markdown}\n", encoding="utf-8")
+    if print_markdown:
+        print(markdown)
+    return path
+
+
 def save_table(
         table: pd.DataFrame,
         name: str,
@@ -86,12 +107,8 @@ def save_table(
     :return: the Markdown table
     """
     markdown = table.to_markdown(index=index, **kwargs)
-    md_path = Path(fig_dir) / "md" / f"{name}.md"
     csv_path = Path(fig_dir) / "csv" / f"{name}.csv"
-    for path in (md_path, csv_path):
-        path.parent.mkdir(parents=True, exist_ok=True)
-    md_path.write_text(f"{markdown}\n", encoding="utf-8")
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(csv_path, index=index)
-    if print_table:
-        print(markdown)
+    save_markdown(markdown, name, fig_dir=fig_dir, print_markdown=print_table)
     return markdown

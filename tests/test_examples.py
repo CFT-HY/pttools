@@ -34,6 +34,7 @@ from examples.lattice import (
 from examples.low_k import low_k
 from examples.props import (
     chapman_jouguet,
+    const,
     delta_theta,
     ke_frac,
     n_points,
@@ -267,6 +268,11 @@ class ExampleTest(unittest.TestCase):
     def test_plot_chapman_jouguet() -> None:
         """Test that the example ``examples.props.chapman_jouguet`` runs without errors."""
         close_figs(chapman_jouguet.main().fig)
+
+    @staticmethod
+    def test_const() -> None:
+        """Test that the example ``examples.props.const`` runs without errors."""
+        assert set(const.main()) == {"bubble", "ssm", "omgw0"}
 
     @staticmethod
     def test_delta_theta() -> None:
