@@ -40,8 +40,10 @@ logger: logging.Logger = logging.getLogger(__name__)
 #: The default packages whose type checking imports are defined by :py:func:`define_type_checking_imports`,
 #: i.e. the default of the Sphinx configuration value ``type_checking_packages``.
 #: Other projects that use :py:func:`pttools.docs.setup.setup_sphinx` should set it to their own packages.
+#: The ``tests`` package is not included, as it is not installed with PTtools,
+#: and therefore it is set only in the ``docs/conf.py`` of PTtools.
 #: The examples are not included, as importing an example without a main guard would run it.
-TYPE_CHECKING_PACKAGES: tuple[str, ...] = ("pttools", "tests")
+TYPE_CHECKING_PACKAGES: tuple[str, ...] = ("pttools",)
 
 
 def _is_type_checking(test: ast.expr) -> bool:
@@ -73,9 +75,12 @@ def define_type_checking_imports(app: Sphinx | None = None, packages: tp.Iterabl
     :param packages: the names of the packages, defaults to those of ``app``,
         or :py:data:`TYPE_CHECKING_PACKAGES` if ``app`` is None
     """
-    if packages is None:
-        packages = TYPE_CHECKING_PACKAGES if app is None else app.config.type_checking_packages
-    for package in packages:
+    selected: tp.Iterable[str]
+    if packages is not None:
+        selected = packages
+    else:
+        selected = TYPE_CHECKING_PACKAGES if app is None else app.config.type_checking_packages
+    for package in selected:
         try:
             path = Path(importlib.import_module(package).__path__[0])
         except ImportError as e:

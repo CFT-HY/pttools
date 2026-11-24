@@ -247,6 +247,10 @@ autodoc_default_options = {
 autoclass_content = "both"
 autodoc_preserve_defaults = True
 autodoc_typehints = "description"
+#: The packages whose names imported only for type checking are defined for evaluating the type hints,
+#: see :py:func:`pttools.docs.typehints.define_type_checking_imports`.
+#: The tests are not in the default, as they are not installed with PTtools.
+type_checking_packages = ("pttools", "tests")
 
 
 # def skip(app, what, name, obj, would_skip, options):
