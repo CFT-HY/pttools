@@ -12,6 +12,7 @@ and block the commit if any of them fails.
 They also fix trailing whitespace, missing newlines at the end of files and mixed line endings,
 check the syntax of JSON, TOML and YAML files,
 and check for large files and for the consistency of shebangs and executable bits.
+If ``CITATION.cff`` is changed, they also validate it with ``cffconvert --validate``.
 
 Developing a new feature
 ------------------------

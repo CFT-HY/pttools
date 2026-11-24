@@ -154,6 +154,7 @@ repository = "https://github.com/CFT-HY/pttools"
 [dependency-groups]
 dev = [
     "allure-pytest >= 2.16.0",
+    "cffconvert >= 2.0.0",
     "colorama >= 0.4.6",
     # "hypothesis[numpy] >= 6.155.1",
     "pandas-stubs >= 3.0.3.260530",
