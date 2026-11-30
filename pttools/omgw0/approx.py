@@ -7,10 +7,10 @@ import numpy as np
 from pttools.omgw0 import const
 from pttools.type_hints import FloatOrArr
 
-__all__ = ["S_sw_approx", "f0_peak_approx", "f_peak_approx", "omgw_approx"]
+__all__ = ["S_sw_approx", "f0_peak_approx", "f_peak_approx", "omgw0_h2_approx"]
 
 
-def omgw_approx[T: FloatOrArr](
+def omgw0_h2_approx[T: FloatOrArr](
         f: T,
         alpha: T | float,
         kappa_v: T | float,
@@ -18,17 +18,30 @@ def omgw_approx[T: FloatOrArr](
         temp: T | float = const.DEFAULT_T_STAR,
         ge_star: T | float = const.DEFAULT_GE_STAR,
         f0_peak: T | float | None = None) -> T:
-    r""":caprini_2016:`\ ` eq. 13.
+    r"""$\Omega_{\text{gw},0} h^2$, approximate GW power spectrum of sound waves today.
 
+    $$h^2 \Omega_{\text{sw}}(f) = 2.65 \cdot 10^{-6} \frac{H_*}{\beta}
+    \left( \frac{\kappa_v \alpha}{1 + \alpha} \right)^2
+    \left( \frac{100}{g_*} \right)^\frac{1}{3} v_w S_{\text{sw}}(f)$$
+    :caprini_2016:`\ ` eq. 13, where $g_* = g_{e,*} = g_{s,*}$.
+    The mean bubble separation of exponential nucleation $R_* = (8 \pi)^\frac{1}{3} \frac{v_w}{\beta}$
+    (:caprini_2020:`\ ` eq. 6 without the correction for deflagrations)
+    gives $\frac{H_*}{\beta} v_w = (8 \pi)^{-\frac{1}{3}} r_*$.
+
+    :param f: $f$, frequencies today in Hz
+    :param alpha: $\alpha$, transition strength
+    :param kappa_v: $\kappa_v$, fraction of the latent heat that is transformed into bulk motion of the fluid
+    :param r_star: $r_* = H_* R_*$, Hubble-scaled mean bubble separation
+    :param temp: $T_*$, temperature at the time of GW production in GeV
     :param ge_star: $g_{e,*}$, degrees of freedom for energy density at the time of GW production.
         The article assumes $g_{s,*} = g_{e,*}$.
+    :param f0_peak: $f_\text{sw}$, peak frequency today in Hz. Defaults to :py:func:`f0_peak_approx`.
+    :return: $\Omega_{\text{gw},0} h^2$
     """
-    # Todo: this function is missing a factor of h^2
-    # return 2.65e-6 * H_star * beta * ((kappa_v * alpha) / (1 + alpha)) * (100 / ge_star)**(1/3) * v_w * S_sw(f)
     if f0_peak is None:
         f0_peak = f0_peak_approx(temp, r_star, ge_star)
     return \
-        2.65e-6 * (8*np.pi)**(-1/3) * r_star * ((kappa_v * alpha) / (1 + alpha)) * (100 / ge_star)**(1/3) * \
+        2.65e-6 * (8*np.pi)**(-1/3) * r_star * ((kappa_v * alpha) / (1 + alpha))**2 * (100 / ge_star)**(1/3) * \
         S_sw_approx(f, f0_peak)
 
 
