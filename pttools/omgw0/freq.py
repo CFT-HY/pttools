@@ -34,7 +34,7 @@ def f[T: FloatOrArrU](z: T, r_star: T | float, f_star0: T | float) -> T:
 
 
 def f0[T: FloatOrArrU](
-        r_star: T,
+        r_star: T = DEFAULT_R_STAR,
         T_star: T | float = DEFAULT_T_STAR,
         ge_star: T | float = DEFAULT_GE_STAR,
         gs_star: T | float | None = None) -> T:
@@ -53,7 +53,7 @@ def f0[T: FloatOrArrU](
 
 
 def f_star0[T: FloatOrArrU](
-        T_star: T,
+        T_star: T = DEFAULT_T_STAR,
         ge_star: T | float = DEFAULT_GE_STAR,
         gs_star: T | float | None = None,
         gs0: T | float = GS0,
@@ -105,10 +105,14 @@ def f_star0[T: FloatOrArrU](
         Give :py:data:`pttools.omgw0.const.G_U` to propagate its uncertainty.
     :return: $f_{\ast,0}$ in Hz
     """
-    if gs_star is None:
-        gs_star = ge_star
     return tp.cast(T,
-        H_SI(e=e_SI(T=T_star, ge=ge_star), G=G) / (2 * np.pi) * a_ratio(T_star=T_star, T0=T0, gs_star=gs_star, gs0=gs0)
+        H_SI(e=e_SI(T=T_star, ge=ge_star), G=G) / (2 * np.pi) *
+        a_ratio(
+            T_star=T_star,
+            T0=T0,
+            gs_star=ge_star if gs_star is None else gs_star,
+            gs0=gs0
+        )
     )
 
 
@@ -197,3 +201,9 @@ def z_range(
     if not (np.isfinite(z_min) and np.isfinite(z_max) and z_min > 0):
         raise ValueError(f"The z range must be finite and positive. Got z_min={z_min}, z_max={z_max}.")
     return z_min, z_max
+
+
+if __name__ == "__main__":
+    print("Default values:")
+    print(f"f_0 = {f0()}")
+    print(f"f_{{*,0}} = {f_star0()}")
