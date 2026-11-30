@@ -248,12 +248,16 @@ def compute_low_k(
         fallback_zp_gw: bool = False) -> tuple[FloatArr1D, FloatArr1D, FloatArr1D]:
     r"""Compute the low-k approximation of :giombi_2024_cs:`\ `.
 
-    The source integral $\mathcal{I}_v$ should be computed with :py:func:`pttools.ssm.low_k.integration.Iv_resampled`
-    over the lookup table of $\tilde{P}_v$, which covers a wider range of momenta than $y$,
-    so that $\tilde{P}_\text{gw}^\text{low}$ and $\tilde{P}_\text{gw}^\text{int}$ use the same $\mathcal{I}_v$
+    The source integral $\mathcal{I}_v$ should cover the support of $\tilde{P}_v$, which is wider than $y$.
+    :py:func:`compute_base` computes it with :py:func:`pttools.ssm.low_k.integration.Iv` over an $x$ array of its own
+    (:py:data:`pttools.ssm.const.X_IV_MIN`, :py:data:`pttools.ssm.const.X_IV_MAX`),
+    which does not depend on $y$,
+    or with :py:func:`pttools.ssm.low_k.integration.Iv_resampled` over the lookup table of $\tilde{P}_v$
+    with the legacy behaviour.
+    $\tilde{P}_\text{gw}^\text{low}$ and $\tilde{P}_\text{gw}^\text{int}$ use the same $\mathcal{I}_v$,
     and therefore cross at :py:func:`pttools.ssm.low_k.intersection.z_cross_junction`.
-    Then $\tilde{P}_\text{gw}^\text{low}$ is the same as that of
-    :py:func:`pttools.ssm.low_k.integration.power_spectrum_integration_low`.
+    $\tilde{P}_\text{gw}^\text{low}$ is the same as that of
+    :py:func:`pttools.ssm.low_k.integration.power_spectrum_integration_low` with the same $\mathcal{I}_v$.
 
     :param spec_den_gw_ssm: $\tilde{P}_\text{gw,ssm}$, including the source lifetime factor
     :param y: $z = kR_*$ array

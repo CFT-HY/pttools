@@ -243,8 +243,11 @@ def spec_den_gw(
 
     :param z_lookup: Lookup table for the $z = qL_f$ values corresponding to P_v_lookup
     :param P_tilde_v_lookup: $\tilde{P}_v(z)$,
-        a lookup table for the spectral density of the Fourier transform of the velocity field,
-        not the spectral density of plane wave coefficients, which is lower by a factor of 2.
+        a lookup table for the scaled spectral density of the plane wave amplitudes of the velocity field
+        (:gw_pt_ssm:`\ ` eqs. 3.43 and 4.17, :py:func:`pttools.ssm.spec_den_v.spec_den_v`),
+        normalised as $\frac{1}{\pi^2} \int dz z^2 \tilde{P}_v(z) = 1$ (:giombi_2026:`\ ` eq. 3.2).
+        This is not the spectral density of the Fourier transform of the velocity field,
+        which is higher by a factor of 2 (:gw_pt_ssm:`\ ` eq. 4.18).
     :param y: $y = kL_f = kR*$ corresponding to z_lookup. If not given, will be created from z_lookup.
     :param cs: Speed of sound $c_s$ in the broken phase after the phase transition
     :param source_lifetime_factor: Source lifetime factor $\Upsilon_l$
