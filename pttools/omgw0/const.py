@@ -24,7 +24,8 @@ __all__ = [
     "AU_IN_M",
     "A_RADIATION",
     "DAY_IN_SECONDS",
-    "DEFAULT_G_STAR",
+    "DEFAULT_GE_STAR",
+    "DEFAULT_GS_STAR",
     "DEFAULT_T_STAR",
     "EV_IN_J",
     "GE0_PHOTON",
@@ -81,8 +82,10 @@ EV_IN_J: float = e
 #: 1 GeV in J
 GEV_IN_J: float = 1e9 * EV_IN_J
 
-#: Default $g_*$
-DEFAULT_G_STAR: float = 100.
+#: Default $g_{e,*}$, degrees of freedom for energy density at the time of GW production
+DEFAULT_GE_STAR: float = 100.
+#: Default $g_{s,*}$, degrees of freedom for entropy at the time of GW production
+DEFAULT_GS_STAR: float = 100.
 #: Default $T_*$ in GeV
 DEFAULT_T_STAR: float = 100.
 

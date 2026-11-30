@@ -69,7 +69,7 @@ class LatticeRun(LatticeRunSpectra):
         :param step: the time step
         :param step_prev: the earlier time step for computing the GW power growth rate
         :param kwargs: additional arguments for :py:class:`pttools.lattice.spectrum.LatticeSpectrum`,
-            e.g. ``r_star``, ``T_star``, ``g_star`` and ``gs_star``
+            e.g. ``r_star``, ``T_star``, ``ge_star`` and ``gs_star``
         :return: the spectrum
         """
         return LatticeSpectrum(self, step=step, step_prev=step_prev, **kwargs)

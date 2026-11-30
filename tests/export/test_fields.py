@@ -16,7 +16,7 @@ from pttools.utils.fields import Extractable, Field, Fields, FieldShape, FieldTy
 
 #: The minimal parameters of the spectra
 SPECTRUM_MINIMAL_PARAMS: tuple[str, ...] = (
-    "v_wall", "alpha_n", "beta_tilde", "r_star", "T_star", "g_star", "cs2", "css2_Tn", "csb2_Tn")
+    "v_wall", "alpha_n", "beta_tilde", "r_star", "T_star", "ge_star", "cs2", "css2_Tn", "csb2_Tn")
 
 
 def divmod_by_3(value: int) -> tuple[int, int]:

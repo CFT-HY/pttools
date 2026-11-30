@@ -30,14 +30,16 @@ from tests.export.test_export import F_SPECTRUM_KWARGS, Y_SPECTRUM_KWARGS, new_p
 #: Quantities of the bubbles that are computed from the stored profiles and parameters
 BUBBLE_QUANTITIES: tuple[str, ...] = (
     "alpha_n", "v_wall", "sol_type", "wn", "Tn", "v_sh", "css2_Tn", "csb2_Tn", "en", "e_bar", "kappa", "kappa_giese",
-    "omega", "ubarf", "ubarf2", "w_bar", "T_star", "g_star", "gs_star", "nu_gdh2024", "omega_barotropic",
+    "omega", "ubarf", "ubarf2", "w_bar", "T_star", "ge_star", "gp_star", "gs_star", "nu_gdh2024",
+    "omega_barotropic",
     "mean_adiabatic_index", "kinetic_energy_fraction", "thermal_energy_fraction", "entropy_production",
     "va_enthalpy_density", "va_trace_anomaly_diff", "vp_vm_tilde_ratio",
     "vp_vm_tilde_ratio_giese", "v_mu",
 )
 #: Quantities of the spectra that are computed from the stored fields and the bubble
 SPECTRUM_QUANTITIES: tuple[str, ...] = (
-    "r_star", "beta_tilde", "nuc_type", "cs2", "T_star", "g_star", "gs_star", "H_star", "R_star", "f_star0",
+    "r_star", "beta_tilde", "nuc_type", "cs2", "T_star", "ge_star", "gs_star", "gp_star", "H_star", "R_star",
+    "f_star0",
     "delta_tau_v", "eta_ratio", "H_star_eta_sh", "nu_gdh2024", "suppression_factor", "tau_star", "tau_end",
     "source_lifetime_factor", "dilution_of_e", "f_min", "f_max",
 )
@@ -60,7 +62,7 @@ class ImportedTest(unittest.TestCase):
         """Compute a bubble and its spectra, and export them with the minimal and full presets."""
         model = ConstCSModel.cached(css2=0.3, csb2=0.29, a_s=1.5, a_b=1, V_s=1, alpha_n_min=0.05)
         cls.bubble = Bubble.cached(model, v_wall=0.5, alpha_n=0.3)
-        cls.f_spectrum = Spectrum.cached(cls.bubble, beta_tilde=100, T_star=200, g_star=100, **F_SPECTRUM_KWARGS)
+        cls.f_spectrum = Spectrum.cached(cls.bubble, beta_tilde=100, T_star=200, ge_star=100, **F_SPECTRUM_KWARGS)
         cls.y_spectrum = Spectrum.cached(cls.bubble, r_star=0.1, **Y_SPECTRUM_KWARGS)
         cls.ssm_spectrum = SSMSpectrum.cached(cls.bubble, r_star=0.1, **Y_SPECTRUM_KWARGS)
         cls.path = str(new_path("imported"))

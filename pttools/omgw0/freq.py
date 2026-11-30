@@ -10,7 +10,7 @@ import typing as tp
 import numpy as np
 from uncertainties import unumpy
 
-from pttools.omgw0.const import DEFAULT_G_STAR, DEFAULT_T_STAR, GS0, T_CMB, G
+from pttools.omgw0.const import DEFAULT_GE_STAR, DEFAULT_T_STAR, GS0, T_CMB, G
 from pttools.omgw0.factors import H_SI, a_ratio, e_SI
 from pttools.ssm.const import DEFAULT_R_STAR
 from pttools.type_hints import FloatOrArr1DU, FloatOrArrU
@@ -36,7 +36,7 @@ def f[T: FloatOrArrU](z: T, r_star: T | float, f_star0: T | float) -> T:
 def f0[T: FloatOrArrU](
         r_star: T,
         T_star: T | float = DEFAULT_T_STAR,
-        ge_star: T | float = DEFAULT_G_STAR,
+        ge_star: T | float = DEFAULT_GE_STAR,
         gs_star: T | float | None = None) -> T:
     r"""$f_0$, factor required to take into account the redshift of the frequency scale.
 
@@ -54,7 +54,7 @@ def f0[T: FloatOrArrU](
 
 def f_star0[T: FloatOrArrU](
         T_star: T,
-        ge_star: T | float = DEFAULT_G_STAR,
+        ge_star: T | float = DEFAULT_GE_STAR,
         gs_star: T | float | None = None,
         gs0: T | float = GS0,
         T0: T | float = T_CMB,
@@ -77,7 +77,7 @@ def f_star0[T: FloatOrArrU](
     $$f_{\ast,0} = f_{\ast,0,\text{ref}}
     \left( \frac{T_{\ast}}{100 \text{ GeV}} \right)
     \left( \frac{g_{e\ast}}{100} \right)^\frac{1}{6},$$
-    where $f_{\ast,0,\text{ref}}$ is $f_{\ast,0}$ at $T_\ast = 100 \text{ GeV}$ and $g_\ast = 100$.
+    where $f_{\ast,0,\text{ref}}$ is $f_{\ast,0}$ at $T_\ast = 100 \text{ GeV}$ and $g_{e\ast} = 100$.
     With $g_{s0} = 3.930$ and $T_0 = 2.72548 \text{K}$,
     $f_{\ast,0,\text{ref}} = 2.625 \cdot 10^{-6} \text{Hz}$.
     The articles use the rounded value $f_{\ast,0,\text{ref}} = 2.6 \cdot 10^{-6} \text{Hz}$,
@@ -133,7 +133,7 @@ def z_full[T: FloatOrArrU](
         f: T,
         T_star: T | float = DEFAULT_T_STAR,
         r_star: T | float = DEFAULT_R_STAR,
-        ge_star: T | float = DEFAULT_G_STAR,
+        ge_star: T | float = DEFAULT_GE_STAR,
         gs_star: T | float | None = None) -> T:
     r"""Convert from frequencies $f$ back to wavenumbers $z$, computing $f_{\ast,0}$ with :py:func:`f_star0`.
 
@@ -157,7 +157,7 @@ def z_range(
         f_max: float,
         T_star: FloatOrArr1DU = DEFAULT_T_STAR,
         r_star: FloatOrArr1DU = DEFAULT_R_STAR,
-        ge_star: FloatOrArr1DU = DEFAULT_G_STAR,
+        ge_star: FloatOrArr1DU = DEFAULT_GE_STAR,
         gs_star: FloatOrArr1DU | None = None) -> tuple[float, float]:
     r"""Range of wavenumbers $z$ that covers the frequencies from ${f}_\text{min}$ to ${f}_\text{max}$ today.
 

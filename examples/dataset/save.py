@@ -14,7 +14,7 @@ which is created by :py:func:`~examples.dataset.save.create_grid`:
 - $v_\text{wall}$, the wall speed from 0.05 to 0.95,
 - $\tilde{\beta}$, the nucleation rate parameter from 10 to $10^4$ on a logarithmic axis,
 - $T_*$, the temperature at the time of GW production from 50 to 500 GeV,
-- $g_*$, the degrees of freedom at the time of GW production from 80 to 130,
+- $g_{e,*}$, the degrees of freedom for energy density at the time of GW production from 80 to 130,
 - the nucleation type: exponential and simultaneous.
 
 The lower limit of $\alpha_n$ is 0.1 instead of 0.05,
@@ -106,7 +106,7 @@ def create_grid(n: int) -> Grid:
         v_walls=np.linspace(0.05, 0.95, n),
         beta_tildes=np.geomspace(10, 1e4, n),
         T_stars=np.linspace(50, 500, n),
-        g_stars=np.linspace(80, 130, n),
+        ge_stars=np.linspace(80, 130, n),
     )
 
 

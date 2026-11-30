@@ -105,7 +105,7 @@ CASES: tuple[Case, ...] = (
 )
 
 #: Parameters of the spectra
-SPECTRUM_KWARGS: dict[str, tp.Any] = {"beta_tilde": 100, "T_star": 200, "g_star": 100, "f": F}
+SPECTRUM_KWARGS: dict[str, tp.Any] = {"beta_tilde": 100, "T_star": 200, "ge_star": 100, "f": F}
 
 #: Base values of the accuracy settings, which are used when the other settings are varied
 BASE: SSMSettings = SSMSettings(n_xi=10000, n_z_lookup=5000, nx_P_tilde_gw=1000, nT=1000)

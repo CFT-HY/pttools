@@ -78,7 +78,7 @@ class LatticeSpectrum(BaseOmgw0):
             step_prev: int | None = None,
             r_star: float | None = None,
             T_star: float = const.DEFAULT_T_STAR,
-            g_star: float = const.DEFAULT_G_STAR,
+            ge_star: float = const.DEFAULT_GE_STAR,
             gs_star: float | None = None,
             a_star_a_r_ratio: float = DEFAULT_A_STAR_A_R_RATIO,
             nu_gdh2024: float = DEFAULT_NU_GDH2024):
@@ -92,9 +92,9 @@ class LatticeSpectrum(BaseOmgw0):
             or nan if it's not available, as it requires the initial energy density.
         :param T_star: $T_*$, temperature at the time of GW production in GeV,
             for the conversion to the GW power spectrum today
-        :param g_star: $g_*$, degrees of freedom for pressure at the time of GW production
+        :param ge_star: $g_{e,*}$, degrees of freedom for energy density at the time of GW production
         :param gs_star: $g_{s,*}$, degrees of freedom for entropy at the time of GW production.
-            If not given, $g_{s,*} = g_*$ is assumed.
+            If not given, $g_{s,*} = g_{e,*}$ is assumed.
         :param a_star_a_r_ratio: $\frac{a_*}{a_r}$, ratio of the scale factors at the time of GW production
             and at the start of the radiation era, see :py:attr:`dilution_of_e`
         :param nu_gdh2024: $\nu_\text{gdh2024}$, equation of state parameter of the expansion of the universe.
@@ -123,8 +123,8 @@ class LatticeSpectrum(BaseOmgw0):
         #: $r_*$, Hubble-scaled mean bubble spacing to which the spectrum is scaled
         self.r_star: float = r_star
         self.T_star: float = T_star
-        self.g_star: float = g_star
-        self.gs_star: float = g_star if gs_star is None else gs_star
+        self.ge_star: float = ge_star
+        self.gs_star: float = ge_star if gs_star is None else gs_star
         self.a_star_a_r_ratio: float = a_star_a_r_ratio
         self._nu_gdh2024: float = nu_gdh2024
 

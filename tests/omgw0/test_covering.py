@@ -16,7 +16,7 @@ from pttools.ssm.settings import SSMSettings
 
 F: np.ndarray = np.logspace(-5, -1, 81)
 T_STAR: float = 100
-G_STAR: float = 100
+GE_STAR: float = 100
 SETTINGS: SSMSettings = SSMSettings(n_z_lookup=1000, nT=1000, nx_P_tilde_gw=200)
 
 
@@ -38,7 +38,7 @@ class CoveringTest(unittest.TestCase):
 
     def test_settings_covering(self) -> None:
         """Only n_z_lookup should be scaled for a z array that spans more decades than the frequencies."""
-        z = Spectrum.z_covering(f=F, bubble=self.bubble, T_star=T_STAR, g_star=G_STAR, r_star=np.array([1e-3, 0.1]))
+        z = Spectrum.z_covering(f=F, bubble=self.bubble, T_star=T_STAR, ge_star=GE_STAR, r_star=np.array([1e-3, 0.1]))
         settings = Spectrum.settings_covering(z=z, f=F, settings=SETTINGS)
         assert settings.n_z_lookup == Spectrum.n_z_lookup_covering(z=z, f=F, n_z_lookup=SETTINGS.n_z_lookup)
         assert settings.n_z_lookup > SETTINGS.n_z_lookup
@@ -47,11 +47,11 @@ class CoveringTest(unittest.TestCase):
 
     def test_z_covering(self) -> None:
         """The z array should cover the frequencies for all the given values, ignoring the invalid ones."""
-        f_star0 = freq.f_star0(T_star=T_STAR, ge_star=G_STAR, gs_star=G_STAR) * 1.1
+        f_star0 = freq.f_star0(T_star=T_STAR, ge_star=GE_STAR, gs_star=GE_STAR) * 1.1
         for name, values in (("beta_tilde", (10., 100., 1000.)), ("r_star", (1e-3, 0.01, 0.1))):
             arr = np.array([*values, np.nan, -1.])
             z = Spectrum.z_covering(
-                f=F, bubble=self.bubble, T_star=T_STAR, g_star=G_STAR, f_star0_factor=1.1,
+                f=F, bubble=self.bubble, T_star=T_STAR, ge_star=GE_STAR, f_star0_factor=1.1,
                 beta_tilde=arr if name == "beta_tilde" else None,
                 r_star=arr if name == "r_star" else None,
                 margin=0
@@ -69,13 +69,13 @@ class CoveringTest(unittest.TestCase):
                 (z.size - 1) / np.log10(z[-1] / z[0]),
                 Z_COVERING_DENSITY * (F.size - 1) / np.log10(F[-1] / F[0]), rtol=1e-2)
         z = Spectrum.z_covering(
-            f=F, bubble=self.bubble, T_star=T_STAR, g_star=G_STAR, r_star=np.array([0.1]), points_per_decade=5,
+            f=F, bubble=self.bubble, T_star=T_STAR, ge_star=GE_STAR, r_star=np.array([0.1]), points_per_decade=5,
             margin=0)
         assert z.size == 21
 
     def test_z_covering_margin(self) -> None:
         """The z array should be extended by the margin at each end."""
-        kwargs = {"f": F, "bubble": self.bubble, "T_star": T_STAR, "g_star": G_STAR, "r_star": np.array([0.1])}
+        kwargs = {"f": F, "bubble": self.bubble, "T_star": T_STAR, "ge_star": GE_STAR, "r_star": np.array([0.1])}
         z0 = Spectrum.z_covering(**kwargs, margin=0)
         for margin, z in (
                 (Z_COVERING_MARGIN, Spectrum.z_covering(**kwargs)),
@@ -85,37 +85,37 @@ class CoveringTest(unittest.TestCase):
     def test_z_covering_arrays(self) -> None:
         """The z array should cover the frequencies for all the combinations of T_* and g_*."""
         T_stars = np.array([50., 100., 500.])
-        g_stars = np.array([80., 130.])
+        ge_stars = np.array([80., 130.])
         r_stars = np.array([1e-3, 0.1])
-        z = Spectrum.z_covering(f=F, bubble=self.bubble, T_star=T_stars, g_star=g_stars, r_star=r_stars, margin=0)
+        z = Spectrum.z_covering(f=F, bubble=self.bubble, T_star=T_stars, ge_star=ge_stars, r_star=r_stars, margin=0)
         for T_star in T_stars:
-            for g_star in g_stars:
+            for ge_star in ge_stars:
                 z_scalar = Spectrum.z_covering(
-                    f=F, bubble=self.bubble, T_star=T_star, g_star=g_star, r_star=r_stars, margin=0)
+                    f=F, bubble=self.bubble, T_star=T_star, ge_star=ge_star, r_star=r_stars, margin=0)
                 assert z[0] <= z_scalar[0] * (1 + 1e-12)
                 assert z[-1] >= z_scalar[-1] * (1 - 1e-12)
         # The extremes are given by the extremes of T_* and g_*, as f_*,0 increases with both of them.
         assert z[0] == Spectrum.z_covering(
-            f=F, bubble=self.bubble, T_star=500., g_star=130., r_star=r_stars, margin=0)[0]
+            f=F, bubble=self.bubble, T_star=500., ge_star=130., r_star=r_stars, margin=0)[0]
         assert z[-1] == Spectrum.z_covering(
-            f=F, bubble=self.bubble, T_star=50., g_star=80., r_star=r_stars, margin=0)[-1]
+            f=F, bubble=self.bubble, T_star=50., ge_star=80., r_star=r_stars, margin=0)[-1]
 
     def test_covering(self) -> None:
         """The spectra created from the covering spectrum should be close to the separately computed spectra."""
         settings = SSMSettings(n_z_lookup=1000, nT=300, nx_P_tilde_gw=100)
         beta_tildes = np.array([100., 1000.])
         T_stars = np.array([50., 500.])
-        g_stars = np.array([80., 130.])
+        ge_stars = np.array([80., 130.])
         for nuc_type in NucType:
             shared = Spectrum.covering(
-                self.bubble, F, T_star=T_stars, g_star=g_stars, beta_tilde=beta_tildes, settings=settings,
+                self.bubble, F, T_star=T_stars, ge_star=ge_stars, beta_tilde=beta_tildes, settings=settings,
                 nuc_type=nuc_type, allow_beta_tilde_for_simultaneous=True, parallel=False)
             assert shared.nuc_type == nuc_type
             assert shared.n_z_lookup == Spectrum.settings_covering(z=shared.y, f=F, settings=settings).n_z_lookup
             for beta_tilde in beta_tildes:
                 for T_star in T_stars:
-                    for g_star in g_stars:
-                        kwargs = {"beta_tilde": beta_tilde, "T_star": T_star, "g_star": g_star, "f": F}
+                    for ge_star in ge_stars:
+                        kwargs = {"beta_tilde": beta_tilde, "T_star": T_star, "ge_star": ge_star, "f": F}
                         spectrum = shared.with_params(**kwargs)
                         ref = Spectrum(
                             self.bubble, **kwargs, nuc_type=nuc_type, allow_beta_tilde_for_simultaneous=True,
@@ -129,13 +129,13 @@ class CoveringTest(unittest.TestCase):
     def test_z_covering_invalid(self) -> None:
         """Exactly one of beta_tilde and r_star should be given, and at least one value should be valid."""
         with pytest.raises(ValueError, match="Exactly one"):
-            Spectrum.z_covering(f=F, bubble=self.bubble, T_star=T_STAR, g_star=G_STAR)
+            Spectrum.z_covering(f=F, bubble=self.bubble, T_star=T_STAR, ge_star=GE_STAR)
         with pytest.raises(ValueError, match="Exactly one"):
             Spectrum.z_covering(
-                f=F, bubble=self.bubble, T_star=T_STAR, g_star=G_STAR,
+                f=F, bubble=self.bubble, T_star=T_STAR, ge_star=GE_STAR,
                 beta_tilde=np.array([10.]), r_star=np.array([0.1]))
         with pytest.raises(ValueError, match="None of"):
-            Spectrum.z_covering(f=F, bubble=self.bubble, T_star=T_STAR, g_star=G_STAR, beta_tilde=np.array([np.nan]))
+            Spectrum.z_covering(f=F, bubble=self.bubble, T_star=T_STAR, ge_star=GE_STAR, beta_tilde=np.array([np.nan]))
 
 
 if __name__ == "__main__":

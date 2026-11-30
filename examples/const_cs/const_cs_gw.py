@@ -233,7 +233,7 @@ def main(
                 "r_star": r_star,
                 # "z": z
                 "T_star": Tn,
-                # "g_star": 100,
+                # "ge_star": 100,
                 # "gs_star": 100
                 "low_k": low_k,
                 **({} if spectrum_kwargs is None else spectrum_kwargs)

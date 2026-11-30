@@ -207,8 +207,13 @@ class BaseNucleatedBubble(BaseBubble, abc.ABC):
         return thermo.e_bar(self.model, self.wn)
 
     @functools.cached_property
-    def g_star(self) -> float:
-        """Degrees of freedom $g_*$ for pressure after the bubble nucleation."""
+    def ge_star(self) -> float:
+        """Degrees of freedom $g_{e,*}$ for energy density after the bubble nucleation."""
+        return self.model.ge(w=self.va_enthalpy_density, phase=Phase.BROKEN)
+
+    @functools.cached_property
+    def gp_star(self) -> float:
+        """Degrees of freedom $g_{p,*}$ for pressure after the bubble nucleation."""
         return self.model.gp(w=self.va_enthalpy_density, phase=Phase.BROKEN)
 
     @functools.cached_property

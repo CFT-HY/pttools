@@ -41,7 +41,7 @@ def create_dataset(name: str) -> Path:
     :return: path of the file
     """
     params = [
-        SpectrumParams(nuc_type=nuc_type, beta_tilde=beta_tilde, T_star=100., g_star=100.)
+        SpectrumParams(nuc_type=nuc_type, beta_tilde=beta_tilde, T_star=100., ge_star=100.)
         for nuc_type in NucType for beta_tilde in BETA_TILDES
     ]
     spectra = []
@@ -65,7 +65,7 @@ def values_of(spectrum: tp.Any) -> dict[str, tp.Any]:
         "v_wall": spectrum.bubble.v_wall,
         "beta_tilde": spectrum.beta_tilde,
         "T_star": spectrum.T_star,
-        "g_star": spectrum.g_star,
+        "ge_star": spectrum.ge_star,
         "nuc_type": spectrum.nuc_type.value,
     }
 
@@ -90,7 +90,7 @@ class DatasetIndexTest(unittest.TestCase):
         assert index.table == Table.SPECTRA_F
         assert [axis.name for axis in index.model_axes] == ["csb2"]
         assert [axis.name for axis in index.axes] == [
-            "csb2", "alpha_n", "v_wall", "beta_tilde", "T_star", "g_star", "nuc_type"]
+            "csb2", "alpha_n", "v_wall", "beta_tilde", "T_star", "ge_star", "nuc_type"]
         axes = {axis.name: axis for axis in index.axes}
         assert axes["csb2"].values == CSB2S
         assert axes["alpha_n"].values == ALPHA_NS

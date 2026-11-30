@@ -80,7 +80,7 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
             suppression_method: SuppressionMethod = SuppressionMethod.DEFAULT,
             # Omega_gw_0 input parameters
             T_star: float | None = None,
-            g_star: float | None = None,
+            ge_star: float | None = None,
             gs_star: float | None = None,
             # Accuracy settings
             nT: int = DEFAULT_N_T,
@@ -116,9 +116,10 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
             If not given, it's computed from Bubble.
         :param T_star: $T_*$, temperature at the time of GW production in GeV.
             If not given, it's taken from the bubble if the temperature of the model is in physical units.
-        :param g_star: $g_*$, degrees of freedom override for pressure at the time of GW production
-        :param gs_star: $g_{s,*}$ degrees of freedom override for entropy at the time of GW production.
-            If only $g_*$ is given, $g_{s,*} = g_*$ is assumed.
+        :param ge_star: $g_{e,*}$, degrees of freedom override for energy density at the time of GW production.
+            If not given, it's taken from the bubble if the temperature of the model is in physical units.
+        :param gs_star: $g_{s,*}$, degrees of freedom override for entropy at the time of GW production.
+            If only $g_{e,*}$ is given, $g_{s,*} = g_{e,*}$ is assumed.
         :param nT: number of points in the t array
         :param n_z_lookup: number of points in the lookup arrays
         :param z_st_thresh: for $z$ values above z_sh_tresh,
@@ -157,7 +158,7 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
             if np.isnan(f).any():
                 raise ValueError("f must not contain nan values.")
         # The spectrum is computed only after the y array has been obtained,
-        # since converting f to y requires T_star, g_star and r_star.
+        # since converting f to y requires T_star, ge_star, gs_star and r_star.
         super().__init__(
             bubble=bubble,
             beta_tilde=beta_tilde,
@@ -184,7 +185,7 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
             label_latex=label_latex,
             label_unicode=label_unicode
         )
-        # This is needed for T_star, g_star and gs_star, and beta_tilde -> r_star conversion
+        # This is needed for T_star, ge_star and gs_star, and beta_tilde -> r_star conversion
         if not self.bubble.solved:
             self.bubble.solve()
 
@@ -192,13 +193,13 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
         self.T_star: float = T_star if T_star is not None \
             else bubble.T_star * bubble.model.temperature_unit_gev if bubble_temp_physical \
             else const.DEFAULT_T_STAR
-        self.g_star: float = g_star if g_star is not None \
-            else bubble.g_star if bubble_temp_physical \
-            else const.DEFAULT_G_STAR
+        self.ge_star: float = ge_star if ge_star is not None \
+            else bubble.ge_star if bubble_temp_physical \
+            else const.DEFAULT_GE_STAR
         self.gs_star: float = gs_star if gs_star is not None \
-            else g_star if g_star is not None \
+            else ge_star if ge_star is not None \
             else bubble.gs_star if bubble_temp_physical \
-            else const.DEFAULT_G_STAR
+            else const.DEFAULT_GS_STAR
 
         self._f_given: th.FloatArr1D | None = f
         if f is not None:
@@ -303,7 +304,7 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
             label_latex: str | None = None,
             label_unicode: str | None = None,
             T_star: float | None = None,
-            g_star: float | None = None,
+            ge_star: float | None = None,
             gs_star: float | None = None,
             compute_snr: bool | None = None,
             y: FloatArr1D | None = None,
@@ -313,7 +314,7 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
         See :py:meth:`pttools.ssm.spectrum.SSMSpectrum.with_params`.
         Unless $y$ or $f$ is given, the new spectrum has the same $z$ array as this spectrum.
         Therefore, if the frequencies $f$ were given to this spectrum,
-        the frequencies of the new spectrum differ from them when $r_*$, $T_*$, $g_*$ or $g_{s,*}$ is changed.
+        the frequencies of the new spectrum differ from them when $r_*$, $T_*$, $g_{e,*}$ or $g_{s,*}$ is changed.
         To keep the frequencies, give them as ``f``.
         They are then converted to the $y$ array of the new spectrum with the parameters of the new spectrum,
         as in the constructor, and the spectrum is interpolated to it.
@@ -329,8 +330,8 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
         :param label_latex: label of the new spectrum in LaTeX format
         :param label_unicode: label of the new spectrum in Unicode format
         :param T_star: $T_*$, temperature at the time of GW production in GeV
-        :param g_star: $g_*$, degrees of freedom for pressure at the time of GW production.
-            If $g_*$ is given without $g_{s,*}$, $g_{s,*} = g_*$ is assumed, as in the constructor.
+        :param ge_star: $g_{e,*}$, degrees of freedom for energy density at the time of GW production.
+            If $g_{e,*}$ is given without $g_{s,*}$, $g_{s,*} = g_{e,*}$ is assumed, as in the constructor.
         :param gs_star: $g_{s,*}$, degrees of freedom for entropy at the time of GW production
         :param compute_snr: whether to compute the signal-to-noise ratio.
             If not given, the value of this spectrum is used.
@@ -345,15 +346,15 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
         """
         if y is not None and f is not None:
             raise ValueError("Either y or f can be provided, but not both.")
-        if g_star is not None and gs_star is None:
-            gs_star = g_star
+        if ge_star is not None and gs_star is None:
+            gs_star = ge_star
         return self._with_params(
             {
                 "r_star": r_star, "beta_tilde": beta_tilde,
                 "a_star_a_r_ratio": a_star_a_r_ratio, "N_sh": N_sh, "omega_barotropic": omega_barotropic,
                 "suppression": suppression, "suppression_method": suppression_method,
                 "label_latex": label_latex, "label_unicode": label_unicode,
-                "T_star": T_star, "g_star": g_star, "gs_star": gs_star, "compute_snr": compute_snr,
+                "T_star": T_star, "ge_star": ge_star, "gs_star": gs_star, "compute_snr": compute_snr,
                 "y": y, "f": f
             }
         )
@@ -363,7 +364,7 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
         return {
             **super()._init_kwargs(),
             "T_star": self.T_star,
-            "g_star": self.g_star,
+            "ge_star": self.ge_star,
             "gs_star": self.gs_star,
             "compute_snr": self.compute_snr,
         }
@@ -418,7 +419,7 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
             bubble: Bubble,
             f: FloatArr1D,
             T_star: th.FloatOrArr1D,
-            g_star: th.FloatOrArr1D,
+            ge_star: th.FloatOrArr1D,
             beta_tilde: th.FloatOrArr1D | None = None,
             r_star: th.FloatOrArr1D | None = None,
             settings: SSMSettings | None = None,
@@ -431,7 +432,7 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
         The spectrum is computed for the $z$ array of :py:meth:`z_covering`,
         with the accuracy settings of :py:meth:`settings_covering`.
         The spectra of the individual parameter values can then be created from it with :py:meth:`with_params`,
-        e.g. ``spectrum.with_params(beta_tilde=..., T_star=..., g_star=..., f=f)``,
+        e.g. ``spectrum.with_params(beta_tilde=..., T_star=..., ge_star=..., f=f)``,
         which reuses the computationally heavy part, and interpolates the spectrum to the frequencies.
         This is much faster than computing each of them separately,
         but the results differ from the separately computed spectra by the interpolation error,
@@ -440,12 +441,13 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
         are given as ``kwargs`` and are the same for all the spectra created from this spectrum.
 
         The spectrum itself is created with the first valid value of $\tilde{\beta}$ or $r_*$,
-        and the first values of $T_*$ and $g_*$.
+        and the first values of $T_*$ and $g_{e,*}$, with $g_{s,*} = g_{e,*}$.
 
         :param bubble: fluid shell of the spectra
         :param f: frequencies $f$ to be covered
         :param T_star: $T_*$, temperatures at which the GWs were produced, a scalar or an array
-        :param g_star: $g_*$, degrees of freedom, a scalar or an array
+        :param ge_star: $g_{e,*}$, degrees of freedom for energy density, a scalar or an array.
+            $g_{s,*} = g_{e,*}$ is assumed.
         :param beta_tilde: $\tilde{\beta}$ values of the spectra
         :param r_star: $r_*$ values of the spectra
         :param settings: accuracy settings for the frequencies,
@@ -462,7 +464,7 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
         r_stars = None if r_star is None else np.atleast_1d(np.asarray(r_star, dtype=float))
         nuc_type = kwargs.get("nuc_type", DEFAULT_NUC_TYPE)
         z = cls.z_covering(
-            f=f, bubble=bubble, T_star=T_star, g_star=g_star, beta_tilde=beta_tildes, r_star=r_stars,
+            f=f, bubble=bubble, T_star=T_star, ge_star=ge_star, beta_tilde=beta_tildes, r_star=r_stars,
             f_star0_factor=f_star0_factor, points_per_decade=points_per_decade, margin=margin, nuc_type=nuc_type)
         # Any valid value can be used, as with_params() changes it.
         value = cls._valid_r_stars(bubble, beta_tilde=beta_tildes, r_star=r_stars, nuc_type=nuc_type)[0][0]
@@ -472,7 +474,7 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
             beta_tilde=None if beta_tildes is None else value,
             r_star=value if beta_tildes is None else None,
             T_star=float(np.atleast_1d(T_star)[0]),
-            g_star=float(np.atleast_1d(g_star)[0]),
+            ge_star=float(np.atleast_1d(ge_star)[0]),
             **cls.settings_covering(z=z, f=f, settings=settings).spectrum_kwargs(),
             **kwargs
         )
@@ -513,7 +515,7 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
             f: FloatArr1D,
             bubble: Bubble,
             T_star: th.FloatOrArr1D,
-            g_star: th.FloatOrArr1D,
+            ge_star: th.FloatOrArr1D,
             beta_tilde: FloatArr1D | None = None,
             r_star: FloatArr1D | None = None,
             f_star0_factor: float = 1.,
@@ -528,8 +530,8 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
         where $f_{\ast,0}$ is that of :py:func:`pttools.omgw0.freq.f_star0` multiplied by ``f_star0_factor``,
         and $r_*$ is computed from $\tilde{\beta}$ in the same way as for the spectra,
         with :py:meth:`pttools.ssm.spectrum.SSMSpectrum.validate_nucleation`.
-        The array covers all the combinations of the given values of $\tilde{\beta}$ or $r_*$, $T_*$ and $g_*$,
-        with $g_{s,*} = g_*$.
+        The array covers all the combinations of the given values of $\tilde{\beta}$ or $r_*$, $T_*$ and $g_{e,*}$,
+        with $g_{s,*} = g_{e,*}$.
         The returned array is logarithmically spaced from the smallest to the largest $z$,
         extended by ``margin`` decades at each end, as the spectra are inaccurate near the ends of their $z$ arrays.
         The values of $\tilde{\beta}$ and $r_*$ that are not finite and positive are ignored,
@@ -538,7 +540,8 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
         :param f: frequencies $f$ to be covered
         :param bubble: fluid shell of the spectra
         :param T_star: $T_*$, temperatures at which the GWs were produced, a scalar or an array
-        :param g_star: $g_*$, degrees of freedom, a scalar or an array
+        :param ge_star: $g_{e,*}$, degrees of freedom for energy density, a scalar or an array.
+            $g_{s,*} = g_{e,*}$ is assumed.
         :param beta_tilde: $\tilde{\beta}$ values of the spectra
         :param r_star: $r_*$ values of the spectra
         :param f_star0_factor: correction factor for $f_{\ast,0}$
@@ -553,10 +556,10 @@ class Spectrum(BaseSSMOmgw0, SSMSpectrum):
         """
         r_stars = [
             r for _value, r in Spectrum._valid_r_stars(bubble, beta_tilde=beta_tilde, r_star=r_star, nuc_type=nuc_type)]
-        # f_*,0 is computed for all the combinations of T_* and g_*.
+        # f_*,0 is computed for all the combinations of T_* and ge_*.
         T_stars = np.asarray(T_star, dtype=float).reshape(-1, 1)
-        g_stars = np.asarray(g_star, dtype=float).reshape(1, -1)
-        f_star0 = freq.f_star0(T_star=T_stars, ge_star=g_stars, gs_star=g_stars) * f_star0_factor
+        ge_stars = np.asarray(ge_star, dtype=float).reshape(1, -1)
+        f_star0 = freq.f_star0(T_star=T_stars, ge_star=ge_stars, gs_star=ge_stars) * f_star0_factor
         z_min = freq.z(f=float(f.min()), r_star=min(r_stars), f_star0=float(np.max(f_star0))) / 10**margin
         z_max = freq.z(f=float(f.max()), r_star=max(r_stars), f_star0=float(np.min(f_star0))) * 10**margin
         if points_per_decade is None:

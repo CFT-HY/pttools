@@ -16,8 +16,8 @@ from pttools.ssm.settings import SSMSettings
 F: np.ndarray = np.logspace(-5, -1, 81)
 SETTINGS: SSMSettings = SSMSettings(n_z_lookup=1000, nT=300, nx_P_tilde_gw=100)
 PARAMS: list[SpectrumParams] = [
-    SpectrumParams(nuc_type=nuc_type, beta_tilde=beta_tilde, T_star=T_star, g_star=g_star)
-    for nuc_type in NucType for beta_tilde in (100., 1000.) for T_star in (50., 500.) for g_star in (80., 130.)
+    SpectrumParams(nuc_type=nuc_type, beta_tilde=beta_tilde, T_star=T_star, ge_star=ge_star)
+    for nuc_type in NucType for beta_tilde in (100., 1000.) for T_star in (50., 500.) for ge_star in (80., 130.)
 ]
 
 
@@ -39,8 +39,8 @@ class ComputeSpectraTest(unittest.TestCase):
         assert n_skipped_shared == n_skipped_separate == 0
         assert len(shared) == len(separate) == len(PARAMS)
         for params, spectrum, ref in zip(PARAMS, shared, separate, strict=True):
-            assert (spectrum.nuc_type, spectrum.beta_tilde, spectrum.T_star, spectrum.g_star) == (
-                params.nuc_type, params.beta_tilde, params.T_star, params.g_star)
+            assert (spectrum.nuc_type, spectrum.beta_tilde, spectrum.T_star, spectrum.ge_star) == (
+                params.nuc_type, params.beta_tilde, params.T_star, params.ge_star)
             assert spectrum.f_given
             np.testing.assert_array_equal(spectrum.f(), F)
             assert spectrum.n_z_lookup > SETTINGS.n_z_lookup
@@ -60,7 +60,7 @@ class ComputeSpectraTest(unittest.TestCase):
 
     def test_skipped(self) -> None:
         """The spectra that cannot be computed should be skipped."""
-        params = [*PARAMS[:2], SpectrumParams(nuc_type=NucType.EXPONENTIAL, beta_tilde=-1., T_star=100, g_star=100)]
+        params = [*PARAMS[:2], SpectrumParams(nuc_type=NucType.EXPONENTIAL, beta_tilde=-1., T_star=100, ge_star=100)]
         for share_spectra in (True, False):
             spectra, n_skipped = compute_spectra(self.bubble, params, F, SETTINGS, share_spectra=share_spectra)
             assert n_skipped == 1

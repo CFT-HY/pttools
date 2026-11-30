@@ -38,7 +38,7 @@ class BaseOmgw0(BaseSpectrum):
     r"""Base class for the spectra that can be converted to the GW power spectrum today $\Omega_{\text{gw},0}$.
 
     In addition to the attributes and properties of :py:class:`pttools.ssm.spectrum_base.BaseSpectrum`,
-    the subclasses have to provide the attributes :py:attr:`T_star`, :py:attr:`g_star` and :py:attr:`gs_star`
+    the subclasses have to provide the attributes :py:attr:`T_star`, :py:attr:`ge_star` and :py:attr:`gs_star`
     and the properties :py:attr:`H_star` and :py:attr:`R_star`.
     The frequencies today $f$ follow from $z = kR_*$, $r_*$ and $f_{\ast,0}$ (see :py:mod:`pttools.omgw0.freq`),
     and the GW power spectrum today from $\mathcal{P}_\text{gw}$ and $F_{\text{gw},0}$.
@@ -46,8 +46,8 @@ class BaseOmgw0(BaseSpectrum):
 
     #: $T_*$, temperature at the time of GW production in GeV
     T_star: float
-    #: $g_*$, degrees of freedom for pressure at the time of GW production
-    g_star: float
+    #: $g_{e,*}$, degrees of freedom for energy density at the time of GW production
+    ge_star: float
     #: $g_{s,*}$, degrees of freedom for entropy at the time of GW production
     gs_star: float
 
@@ -92,15 +92,6 @@ class BaseOmgw0(BaseSpectrum):
         return np.pi**2 / 30 * self.ge_star * self.T_star ** 4
 
     @functools.cached_property
-    def ge_star(self) -> float:
-        r"""$g_{e,*}$, degrees of freedom for energy density at the time the GWs were produced.
-
-        $$g_{e,*} = \frac{1}{3}(4 g_s - g_p)$$
-        :maki_msc:`\ ` eq. 2.108.
-        """
-        return (4 * self.gs_star - self.g_star) / 3
-
-    @functools.cached_property
     def _f_y(self) -> th.FloatArr1D:
         r"""Frequencies today $f(y)$ corresponding to the $y$ array of the spectrum.
 
@@ -126,6 +117,15 @@ class BaseOmgw0(BaseSpectrum):
             ge_star=self.ge_star,
             gs_star=self.gs_star
         )
+
+    @functools.cached_property
+    def gp_star(self) -> float:
+        r"""$g_{p,*}$, degrees of freedom for pressure at the time the GWs were produced.
+
+        $$g_{p,*} = 4 g_{s,*} - 3 g_{e,*},$$
+        inverted from $g_e = \frac{1}{3}(4 g_s - g_p)$ :maki_msc:`\ ` eq. 2.108.
+        """
+        return 4 * self.gs_star - 3 * self.ge_star
 
     @property
     def valid_slice(self) -> slice:

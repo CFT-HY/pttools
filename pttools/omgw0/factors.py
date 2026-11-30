@@ -12,7 +12,7 @@ import numpy as np
 
 from pttools.math.uncertainties import sqrt_u
 from pttools.omgw0.const import (
-    DEFAULT_G_STAR,
+    DEFAULT_GS_STAR,
     DEFAULT_T_STAR,
     GE0_PHOTON,
     GEV_IN_J,
@@ -32,7 +32,7 @@ __all__ = ["H_FACTOR", "H_FACTOR_SI", "H_SI", "F_gw0_h2", "H", "a_ratio", "e_SI"
 def a_ratio[T: FloatOrArrU](
         T_star: T = DEFAULT_T_STAR,
         T0: T = T_CMB,
-        gs_star: T = DEFAULT_G_STAR,
+        gs_star: T = DEFAULT_GS_STAR,
         gs0: T = GS0) -> T:
     r"""$\frac{a_{\ast}}{a_0}$.
 

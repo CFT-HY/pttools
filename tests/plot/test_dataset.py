@@ -109,9 +109,9 @@ class ViewerTest(unittest.TestCase):
         """The parameters with several values should have controls, whose states are converted to the values."""
         viewer = self.viewer
         assert [axis.name for axis in viewer.controls] == ["csb2", "alpha_n", "v_wall", "beta_tilde", "nuc_type"]
-        assert viewer.fixed == {"T_star": 100., "g_star": 100.}
+        assert viewer.fixed == {"T_star": 100., "ge_star": 100.}
         values = viewer.control_values([1, 0, 1, 0, "simultaneous"])
-        assert values == {**MISSING, "T_star": 100., "g_star": 100.}
+        assert values == {**MISSING, "T_star": 100., "ge_star": 100.}
 
     def test_update(self) -> None:
         """The contents should have the figures and all the stored scalars of the selected rows."""
@@ -140,7 +140,7 @@ class ViewerTest(unittest.TestCase):
 
     def test_update_missing(self) -> None:
         """The parameter values without a spectrum should give the bubble and a message."""
-        state = self.viewer.update({**MISSING, "T_star": 100., "g_star": 100.})
+        state = self.viewer.update({**MISSING, "T_star": 100., "ge_star": 100.})
         assert state.selection.bubble is not None
         assert state.selection.spectrum is None
         fig_bubble: tp.Any = state.bubble_fig
@@ -149,7 +149,7 @@ class ViewerTest(unittest.TestCase):
         assert not fig_spectrum.data
         assert Table.SPECTRA_F not in state.scalars
         assert any("No spectrum" in message for message in state.messages)
-        state = self.viewer.update({**MISSING, "T_star": 100., "g_star": 100., "csb2": 0.2})
+        state = self.viewer.update({**MISSING, "T_star": 100., "ge_star": 100., "csb2": 0.2})
         assert state.selection.model is None
         assert not state.scalars
 

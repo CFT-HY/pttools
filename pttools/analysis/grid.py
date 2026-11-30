@@ -21,7 +21,7 @@ class SpectrumParams:
     nuc_type: NucType
     beta_tilde: float
     T_star: float
-    g_star: float
+    ge_star: float
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -30,7 +30,7 @@ class Grid:
 
     The grid is the Cartesian product of the parameter values.
     Each model has a bubble for each combination of $\alpha_n$ and $v_\text{wall}$,
-    and each bubble has a spectrum for each combination of the nucleation type, $\tilde{\beta}$, $T_*$ and $g_*$.
+    and each bubble has a spectrum for each combination of the nucleation type, $\tilde{\beta}$, $T_*$ and $g_{e,*}$.
 
     :param model_axes: the values of the parameters of the models by their names,
         e.g. ``{"css2": ..., "csb2": ...}`` for :py:class:`~pttools.models.const_cs.ConstCSModel`
@@ -38,7 +38,8 @@ class Grid:
     :param v_walls: $v_\text{wall}$, wall speeds
     :param beta_tildes: $\tilde{\beta}$, nucleation rate parameters
     :param T_stars: $T_*$, temperatures at the time of GW production in GeV
-    :param g_stars: $g_*$, degrees of freedom at the time of GW production
+    :param ge_stars: $g_{e,*}$, degrees of freedom for energy density at the time of GW production.
+        $g_{s,*} = g_{e,*}$ is assumed.
     :param nuc_types: nucleation types
     """
 
@@ -47,7 +48,7 @@ class Grid:
     v_walls: th.FloatArr1D
     beta_tildes: th.FloatArr1D
     T_stars: th.FloatArr1D
-    g_stars: th.FloatArr1D
+    ge_stars: th.FloatArr1D
     nuc_types: tuple[NucType, ...] = tuple(NucType)
 
     def __post_init__(self) -> None:
@@ -58,7 +59,7 @@ class Grid:
             "v_walls": self.v_walls,
             "beta_tildes": self.beta_tildes,
             "T_stars": self.T_stars,
-            "g_stars": self.g_stars,
+            "ge_stars": self.ge_stars,
             "nuc_types": np.asarray(self.nuc_types),
         }
         empty = [name for name, values in axes.items() if np.size(values) == 0]
@@ -78,7 +79,7 @@ class Grid:
     @property
     def n_spectra_per_bubble(self) -> int:
         """Number of spectra of each bubble."""
-        return len(self.nuc_types) * self.beta_tildes.size * self.T_stars.size * self.g_stars.size
+        return len(self.nuc_types) * self.beta_tildes.size * self.T_stars.size * self.ge_stars.size
 
     @property
     def n_spectra(self) -> int:
@@ -98,9 +99,9 @@ class Grid:
     def spectrum_params(self) -> list[SpectrumParams]:
         """The parameters of the spectra of each bubble."""
         return [
-            SpectrumParams(nuc_type=nuc_type, beta_tilde=beta_tilde, T_star=T_star, g_star=g_star)
-            for nuc_type, beta_tilde, T_star, g_star in itertools.product(
-                self.nuc_types, self.beta_tildes.tolist(), self.T_stars.tolist(), self.g_stars.tolist())
+            SpectrumParams(nuc_type=nuc_type, beta_tilde=beta_tilde, T_star=T_star, ge_star=ge_star)
+            for nuc_type, beta_tilde, T_star, ge_star in itertools.product(
+                self.nuc_types, self.beta_tildes.tolist(), self.T_stars.tolist(), self.ge_stars.tolist())
         ]
 
     def n_rows(self) -> dict[str, int]:

@@ -46,7 +46,7 @@ CHUNK_ROWS: int = 1_000_000
 DEFAULT_BUBBLE_PARAMS: tuple[str, ...] = ("alpha_n", "v_wall")
 
 #: The parameters that identify a spectrum among the spectra of its bubble
-DEFAULT_SPECTRUM_PARAMS: tuple[str, ...] = ("beta_tilde", "T_star", "g_star", "nuc_type")
+DEFAULT_SPECTRUM_PARAMS: tuple[str, ...] = ("beta_tilde", "T_star", "ge_star", "nuc_type")
 
 #: Maximum number of model parameters that :py:func:`detect_axes` combines
 MAX_DETECTED_AXES: int = 4

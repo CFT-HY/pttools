@@ -277,7 +277,7 @@ def compute_spectra(
             try:
                 computed[params] = create_spectrum(bubble, params, f, accuracy) if shared is None \
                     else shared.with_params(
-                        beta_tilde=params.beta_tilde, T_star=params.T_star, g_star=params.g_star, f=f)
+                        beta_tilde=params.beta_tilde, T_star=params.T_star, ge_star=params.ge_star, f=f)
             except (ValueError, RuntimeError, IndexError, ZeroDivisionError):
                 logger.exception("Could not compute the spectrum of %s with %s", bubble.label_unicode, params)
                 n_skipped += 1
@@ -360,7 +360,7 @@ def create_shared_spectrum(
         bubble,
         f,
         T_star=np.unique([params.T_star for params in spectrum_params]),
-        g_star=np.unique([params.g_star for params in spectrum_params]),
+        ge_star=np.unique([params.ge_star for params in spectrum_params]),
         beta_tilde=np.unique([params.beta_tilde for params in spectrum_params]),
         settings=accuracy,
         nuc_type=nuc_types.pop(),
@@ -383,7 +383,7 @@ def create_spectrum(bubble: Bubble, params: SpectrumParams, f: th.FloatArr1D, ac
         bubble,
         beta_tilde=params.beta_tilde,
         T_star=params.T_star,
-        g_star=params.g_star,
+        ge_star=params.ge_star,
         nuc_type=params.nuc_type,
         # The datasets may cover both nucleation types with the same beta_tilde values.
         allow_beta_tilde_for_simultaneous=True,
@@ -428,7 +428,7 @@ def estimate_dataset(
             bubble, [p for p in spectrum_params if p.nuc_type == params.nuc_type], f, accuracy)
         shared_time = time.perf_counter() - start_time
         start_time = time.perf_counter()
-        spectrum = shared.with_params(beta_tilde=params.beta_tilde, T_star=params.T_star, g_star=params.g_star, f=f)
+        spectrum = shared.with_params(beta_tilde=params.beta_tilde, T_star=params.T_star, ge_star=params.ge_star, f=f)
         bubble_time = len(grid.nuc_types) * shared_time \
             + grid.n_spectra_per_bubble * (time.perf_counter() - start_time)
     else:
@@ -458,7 +458,7 @@ def warm_up(model: Model, f: th.FloatArr1D, accuracy: SSMSettings = WARM_UP_ACCU
     for v_wall in (0.3, 0.7, 0.9):
         bubble = create_bubble(model, alpha_n=0.3, v_wall=v_wall, accuracy=accuracy)
         spectrum_params = [
-            SpectrumParams(nuc_type, beta_tilde=beta_tilde, T_star=100, g_star=100)
+            SpectrumParams(nuc_type, beta_tilde=beta_tilde, T_star=100, ge_star=100)
             for nuc_type in NucType for beta_tilde in (100, 1000)
         ]
         for share_spectra in (False, True):

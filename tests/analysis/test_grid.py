@@ -19,7 +19,7 @@ def create_grid() -> Grid:
         v_walls=np.array([0.5, 0.7]),
         beta_tildes=np.array([10.]),
         T_stars=np.array([100., 200.]),
-        g_stars=np.array([100.]),
+        ge_stars=np.array([100.]),
     )
 
 
@@ -55,7 +55,7 @@ class GridTest(unittest.TestCase):
         assert list(grid.bubble_params())[:3] == [(0.1, 0.5), (0.1, 0.7), (0.2, 0.5)]
         spectra = grid.spectrum_params()
         assert len(spectra) == grid.n_spectra_per_bubble
-        assert spectra[0] == SpectrumParams(nuc_type=next(iter(NucType)), beta_tilde=10, T_star=100, g_star=100)
+        assert spectra[0] == SpectrumParams(nuc_type=next(iter(NucType)), beta_tilde=10, T_star=100, ge_star=100)
 
 
 if __name__ == "__main__":

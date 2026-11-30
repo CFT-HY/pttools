@@ -111,9 +111,13 @@ class BubbleTest(unittest.TestCase):
         """Test that the kinetic energy efficiency factor of the Giese et al. definition is positive."""
         assert self.bubble.kappa_giese > 0
 
-    def test_g_star(self) -> None:
+    def test_ge_star(self) -> None:
         """Test that the effective number of degrees of freedom for the energy density is positive."""
-        assert self.bubble.g_star > 0
+        assert self.bubble.ge_star > 0
+
+    def test_gp_star(self) -> None:
+        """Test that the effective number of degrees of freedom for the pressure is positive."""
+        assert self.bubble.gp_star > 0
 
     def test_gs_star(self) -> None:
         """Test that the effective number of degrees of freedom for the entropy density is positive."""

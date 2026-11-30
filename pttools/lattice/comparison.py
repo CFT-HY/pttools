@@ -56,7 +56,7 @@ class LatticeComparison:
             or a different $r_*$ than the simulation spectrum.
             The latter is always the case if the simulation spectrum has not been scaled to a physical $r_*$.
             If it's a :py:class:`pttools.omgw0.spectrum.Spectrum`,
-            a warning is also logged if its $T_*$ or $g_*$ differ from those of the simulation spectrum.
+            a warning is also logged if its $T_*$, $g_{e,*}$ or $g_{s,*}$ differ from those of the simulation spectrum.
         :param method: fitting method
         :param y_min: smallest $z$ to include in the fit
         :param y_max: largest $z$ to include in the fit
@@ -95,7 +95,7 @@ class LatticeComparison:
                 "The r_star of the SSM spectrum (%s) differs from that of the spectrum of the run %s (%s).",
                 ssm.r_star, name, spectrum.r_star)
         if isinstance(ssm, Spectrum):
-            for attr in ("T_star", "g_star"):
+            for attr in ("T_star", "ge_star", "gs_star"):
                 if not np.isclose(getattr(ssm, attr), getattr(spectrum, attr)):
                     logger.warning(
                         "The %s of the SSM spectrum (%s) differs from that of the spectrum of the run %s (%s).",

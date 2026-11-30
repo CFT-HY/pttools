@@ -216,18 +216,18 @@ class SyntheticRunTest(unittest.TestCase):
             self.lattice_run.spectrum(500, r_star=-1.)
 
     def test_spectrum_omgw0(self) -> None:
-        r"""The conversion to $\Omega_{\text{gw},0}$ should use the given $r_*$, $T_*$, $g_*$ and $g_{s,*}$."""
-        spectrum = self.lattice_run.spectrum(1000, r_star=0.1, T_star=200., g_star=90., gs_star=100.)
-        assert (spectrum.T_star, spectrum.g_star, spectrum.gs_star) == (200., 90., 100.)
-        assert spectrum.f_star0 == freq.f_star0(T_star=200., ge_star=spectrum.ge_star, gs_star=100.)
+        r"""The conversion to $\Omega_{\text{gw},0}$ should use the given $r_*$, $T_*$, $g_{e,*}$ and $g_{s,*}$."""
+        spectrum = self.lattice_run.spectrum(1000, r_star=0.1, T_star=200., ge_star=90., gs_star=100.)
+        assert (spectrum.T_star, spectrum.ge_star, spectrum.gs_star) == (200., 90., 100.)
+        assert spectrum.f_star0 == freq.f_star0(T_star=200., ge_star=90., gs_star=100.)
         # The energy density at GW formation is in physical units, unlike H_star, which is in lattice units.
-        assert spectrum.e_star == pytest.approx(np.pi**2 / 30 * spectrum.ge_star * 200.**4, rel=1e-14)
+        assert spectrum.e_star == pytest.approx(np.pi**2 / 30 * 90. * 200.**4, rel=1e-14)
         np.testing.assert_allclose(spectrum.f(), freq.f(z=spectrum.y, r_star=0.1, f_star0=spectrum.f_star0))
         np.testing.assert_allclose(spectrum.omgw0_h2(), spectrum.F_gw0_h2() * spectrum.pow_gw)
         assert spectrum.snr()[0] > 0
         # Defaults
-        spectrum = self.lattice_run.spectrum(1000, g_star=80.)
-        assert (spectrum.T_star, spectrum.g_star, spectrum.gs_star) == (const.DEFAULT_T_STAR, 80., 80.)
+        spectrum = self.lattice_run.spectrum(1000, ge_star=80.)
+        assert (spectrum.T_star, spectrum.ge_star, spectrum.gs_star) == (const.DEFAULT_T_STAR, 80., 80.)
 
     def test_spectrum_valid_slice(self) -> None:
         r"""The lattice artifact at high $z$ is excluded from the valid part of the spectrum and from the SNR."""
@@ -280,13 +280,15 @@ class SyntheticRunTest(unittest.TestCase):
 
     def test_comparison_check_ssm(self) -> None:
         """Warnings are logged if the parameters of the SSM spectrum differ from those of the simulation spectrum."""
-        spectrum = self.lattice_run.spectrum(1000, 500, r_star=0.1, T_star=100, g_star=100)
+        spectrum = self.lattice_run.spectrum(1000, 500, r_star=0.1, T_star=100, ge_star=100)
         ssm = self.lattice_run.ssm_spectrum(compute=False, r_star=0.1)
         bubble = ssm.bubble
 
         def omgw0_spectrum(
-                T_star: float = 100, g_star: float = 100, nuc_type: NucType = NucType.SIMULTANEOUS) -> Spectrum:
-            return Spectrum(bubble, r_star=0.1, T_star=T_star, g_star=g_star, nuc_type=nuc_type, compute=False)
+                T_star: float = 100, ge_star: float = 100, gs_star: float = 100,
+                nuc_type: NucType = NucType.SIMULTANEOUS) -> Spectrum:
+            return Spectrum(
+                bubble, r_star=0.1, T_star=T_star, ge_star=ge_star, gs_star=gs_star, nuc_type=nuc_type, compute=False)
 
         with self.assertNoLogs("pttools.lattice.comparison", level="WARNING"):
             LatticeComparison._check_ssm(spectrum, ssm)  # noqa: SLF001
@@ -295,7 +297,8 @@ class SyntheticRunTest(unittest.TestCase):
             "nucleation type": omgw0_spectrum(nuc_type=NucType.EXPONENTIAL),
             "r_star": self.lattice_run.ssm_spectrum(compute=False, r_star=0.2),
             "T_star": omgw0_spectrum(T_star=200),
-            "g_star": omgw0_spectrum(g_star=50),
+            "ge_star": omgw0_spectrum(ge_star=50),
+            "gs_star": omgw0_spectrum(gs_star=50),
         }
         for name, case in cases.items():
             with self.subTest(name), self.assertLogs("pttools.lattice.comparison", level="WARNING") as logs:
