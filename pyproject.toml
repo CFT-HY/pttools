@@ -143,6 +143,11 @@ performance = [
     "tbb4u >= 2023.1.0; platform_machine == 'arm64' or platform_machine == 'aarch64' or platform_machine == 'ARM64'",
 ]
 
+# [project.scripts]
+# These are available in the terminal whenever the package is installed with pip.
+# pttools-cloc = "pttools.docs.cloc:main"
+# pttools-nightly = "pttools.docs.nightly:main"
+
 [project.urls]
 documentation = "https://pttools.readthedocs.io"
 issues = "https://github.com/CFT-HY/pttools/issues"
