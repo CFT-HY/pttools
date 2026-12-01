@@ -52,7 +52,9 @@ __all__ = [
 def H_star_eta_sh[T: FloatOrArr](r_star: T, ubarf: T | float) -> T:
     r"""$\mathcal{H}_* \eta_\text{sh}$, Hubble-scaled shock formation time.
 
-    $$\mathcal{H}_* \eta_\text{sh} = \frac{\mathcal{H}_* R_*}{\bar{U}_f} = \frac{r_*}{\bar{U}_f}$$
+    $$\mathcal{H}_* \eta_\text{sh} = \frac{\mathcal{H}_* R_*}{\bar{U}_f} = \frac{r_*}{\bar{U}_f}$$,
+    :hindmarsh_2017:`\ ` eq. 22,
+    :caprini_2020:`\ ` table 1, p. 17.
     This definition is a choice.
 
     Shocks and other non-linearities appear on the timescale $\eta_\text{sh} \approx R_* / \bar{U}_f$,
@@ -96,7 +98,7 @@ def H_star_eta_sh_full[T: FloatOrArr](
 
     $$\mathcal{H}_* \eta_\text{sh} = \frac{r_*}{\bar{U}_f} = r_* \sqrt{\frac{\Gamma}{K}}$$
     :hindmarsh_2017:`\ ` eq. 22,
-    :caprini_2020:`\ ` p. 17.
+    :caprini_2020:`\ ` table 1, p. 17.
     See :py:func:`H_star_eta_sh`.
 
     Earlier notation:
